@@ -61,12 +61,12 @@
 #ifdef _OPENMP
 ///< the number of elements in the tree
 //#define NELEMENTS (8UL << 30)
-#define NELEMENTS   (3400UL << 20)
+#define NELEMENTS   (1000UL << 20)  // 10亿个元素，约39GB内存
 ///< the number of lookups
 #define NLOOKUP 2000000000UL
 #else
 ///< the number of elements in the tree
-#define NELEMENTS (3400UL << 20)
+#define NELEMENTS (1000UL << 20)  // 10亿个元素，约39GB内存
 ///< the number of lookups
 #define NLOOKUP 50000000
 #endif

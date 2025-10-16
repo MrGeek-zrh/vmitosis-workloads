@@ -180,7 +180,6 @@ int main(int argc, char *argv[])
             }
         }
     }
-#if 0
     struct bitmask *opt_allocmask = NULL;
     if (node_data != -1) {
         opt_allocmask = numa_allocate_nodemask();
@@ -190,13 +189,21 @@ int main(int argc, char *argv[])
     }
 
 #ifdef _OPENMP
-    int num_threads = numa_num_configured_cpus();
+    // 优先使用环境变量中的线程数，如果没有则使用CPU核心数
+    int num_threads;
+    char *omp_threads = getenv("OMP_NUM_THREADS");
+    if (omp_threads != NULL) {
+        num_threads = atoi(omp_threads);
+        fprintf(stderr, "Using OMP_NUM_THREADS from environment: %d\n", num_threads);
+    } else {
+        num_threads = numa_num_configured_cpus();
+        fprintf(stderr, "Using CPU count as thread count: %d\n", num_threads);
+    }
+    
     omp_set_num_threads(num_threads);
 
     fprintf(stderr, "Total CPUs: %d, Total NUMA nodes: %d, Threads used: %d\n",
             numa_num_configured_cpus(),numa_num_configured_nodes(), num_threads);
-
-    omp_set_num_threads(num_threads);
 
     #pragma omp parallel for
     for (int i = 0; i < num_threads; i++) {
@@ -211,7 +218,6 @@ int main(int argc, char *argv[])
     }
 
 //    omp_set_schedule(omp_sched_static, 1);
-#endif
 #endif
     int prog_argc = 0;
     char **prog_argv = NULL;
